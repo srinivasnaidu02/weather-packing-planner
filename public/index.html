@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather & Packing Planner</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>☁️ Weather & Packing Planner</h1>
+            <p class="subtitle">Plan your packing based on real-time weather</p>
+            <div id="demoNotice" class="demo-notice hidden">⚠️ Running in Demo Mode (using mock weather data)</div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="main-content">
+            <!-- Search Section -->
+            <section class="search-section">
+                <div class="search-wrapper">
+                    <input type="text" id="searchInput" class="search-input"
+                        placeholder="Search for a city... (e.g., London)" autocomplete="off">
+                    <button id="searchBtn" class="search-btn">
+                        🔍 Search
+                    </button>
+                    <button id="locationBtn" class="location-btn" title="Use your location">
+                        📍
+                    </button>
+                    <button id="citySelectorBtn" class="city-selector-btn" title="Browse Indian cities">
+                        🇮🇳 Cities
+                    </button>
+                </div>
+                <div id="errorMessage" class="error-message"></div>
+                <div id="searchHistory" class="search-history"></div>
+            </section>
+
+            <!-- Loading Spinner -->
+            <div id="loadingSpinner" class="loading-spinner hidden">
+                <div class="spinner"></div>
+                <p>Fetching weather data...</p>
+            </div>
+
+            <!-- Weather Alerts Container -->
+            <div id="alertsContainer" class="alerts-container hidden"></div>
+
+            <!-- Content Grid (Hidden until data loads) -->
+            <div id="contentGrid" class="content-grid hidden">
+                
+                <!-- Current Weather Card -->
+                <section class="weather-card current-weather">
+                    <div class="card-header">
+                        <h2 id="cityName" class="city-name">-</h2>
+                        <div class="unit-toggle">
+                            <button id="celsiusBtn" class="unit-btn active">°C</button>
+                            <button id="fahrenheitBtn" class="unit-btn">°F</button>
+                        </div>
+                    </div>
+
+                    <div class="weather-main">
+                        <div class="temperature">
+                            <span id="temperature" class="temp-value">-</span>
+                            <span id="tempUnit" class="temp-unit">°C</span>
+                        </div>
+                        <div id="weatherIcon" class="weather-icon">🌤️</div>
+                    </div>
+
+                    <div class="weather-condition">
+                        <p id="weatherDesc" class="condition-text">-</p>
+                        <p id="feelsLike" class="feels-like">-</p>
+                    </div>
+
+                    <div class="weather-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Humidity</span>
+                            <span id="humidity" class="detail-value">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Wind Speed</span>
+                            <span id="windSpeed" class="detail-value">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Pressure</span>
+                            <span id="pressure" class="detail-value">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Cloud Cover</span>
+                            <span id="cloudCover" class="detail-value">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Visibility</span>
+                            <span id="visibilityVal" class="detail-value">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Feels Like</span>
+                            <span id="feelsLikeTemp" class="detail-value">-</span>
+                        </div>
+                    </div>
+
+                    <div class="weather-footer">
+                        <div class="last-updated">Last Updated: <span id="lastUpdatedVal">-</span></div>
+                        <button id="shareOpenBtn" class="share-open-btn" aria-label="Share current weather">
+                            📤 Share Weather
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Insights Card (UV Index & Visibility) -->
+                <section class="insights-card">
+                    <div class="uv-section">
+                        <h2 class="card-title">☀️ UV Index</h2>
+                        <div class="uv-display-wrapper">
+                            <div class="uv-gauge-container">
+                                <div id="uvConicGauge" class="uv-conic-gauge">
+                                    <div class="uv-gauge-inner">
+                                        <span id="uvIndexVal" class="uv-value">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="uv-info">
+                                <span id="uvBadge" class="uv-badge">-</span>
+                                <p id="uvAdvice" class="uv-advice">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="visibility-section">
+                        <h2 class="card-title">👁️ Visibility</h2>
+                        <div class="visibility-wrapper">
+                            <div class="visibility-metrics">
+                                <span id="visibilityText" class="visibility-value">-</span>
+                                <span id="visibilityPercent" class="visibility-percentage">-</span>
+                            </div>
+                            <div class="visibility-bar-container">
+                                <div id="visibilityProgressBar" class="visibility-progress-bar" style="width: 0%"></div>
+                            </div>
+                            <p id="visibilityAdvice" class="visibility-advice">-</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Packing Recommendations Card -->
+                <section class="packing-card">
+                    <h2 class="card-title">🎒 Packing Suggestions</h2>
+                    <div id="packingList" class="packing-list">
+                        <p class="loading-text">Loading suggestions...</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 3-Day Forecast Section -->
+            <section id="forecastSection" class="forecast-section hidden">
+                <h2 class="forecast-title">📅 3-Day Forecast</h2>
+                <div id="forecastContainer" class="forecast-container">
+                    <!-- Forecast cards will be inserted here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Data provided by OpenWeatherMap | Built with Vanilla JS</p>
+        </footer>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="shareModal" class="modal-overlay hidden" aria-hidden="true" role="dialog" aria-labelledby="modalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalTitle">📤 Share Weather Details</h3>
+                <button id="shareCloseBtn" class="modal-close-btn" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-subtitle">Share this weather report with your friends:</p>
+                <div id="sharePreview" class="share-preview-box"></div>
+                <div class="share-options-grid">
+                    <button id="shareTwitter" class="share-opt-btn twitter">
+                        🐦 Twitter (X)
+                    </button>
+                    <button id="shareFacebook" class="share-opt-btn facebook">
+                        👥 Facebook
+                    </button>
+                    <button id="shareWhatsapp" class="share-opt-btn whatsapp">
+                        💬 WhatsApp
+                    </button>
+                    <button id="shareCopy" class="share-opt-btn copy">
+                        📋 Copy Link
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- City Selector Modal -->
+    <div id="cityModal" class="city-modal hidden" aria-hidden="true" role="dialog">
+        <div class="city-modal-content">
+            <div class="city-modal-header">
+                <h2>🇮🇳 Select Indian City</h2>
+                <button class="city-modal-close" onclick="closeCityModal()">✕</button>
+            </div>
+
+            <div class="city-modal-body">
+                <!-- Tab Navigation -->
+                <div class="city-tabs">
+                    <button class="city-tab active" data-tab="all">All Cities</button>
+                    <button class="city-tab" data-tab="states">By State</button>
+                    <button class="city-tab" data-tab="regions">By Region</button>
+                </div>
+
+                <!-- All Cities Tab -->
+                <div id="allCitiesTab" class="city-tab-content active">
+                    <div class="city-search-box">
+                        <input 
+                            type="text" 
+                            id="citiesSearchInput" 
+                            class="city-search-input" 
+                            placeholder="🔍 Search cities..."
+                        >
+                    </div>
+                    <div id="allCitiesList" class="cities-grid">
+                        <!-- Cities will be populated here -->
+                    </div>
+                </div>
+
+                <!-- States Tab -->
+                <div id="statesTab" class="city-tab-content">
+                    <div class="states-list">
+                        <!-- States will be populated here -->
+                    </div>
+                    <div id="statesCities" class="cities-grid hidden">
+                        <!-- Cities of selected state will appear here -->
+                    </div>
+                </div>
+
+                <!-- Regions Tab -->
+                <div id="regionsTab" class="city-tab-content">
+                    <div class="regions-grid">
+                        <!-- Regions will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="/js/india-cities.js"></script>
+    <script src="/js/packing-rules.js"></script>
+    <script src="/js/alerts.js"></script>
+    <script src="/js/share.js"></script>
+    <script src="/js/city-selector.js?v=2"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+
+</html>
